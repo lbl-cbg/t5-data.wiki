@@ -73,49 +73,50 @@ to reflect the name of your namespace.
 ### Rancher Objects
 1. `secrets/jamo-dev-cert.yaml` - **Secret** containing the JAMO service SSL certificate. To create this *Secret*, you will need to request a certificate for your service. 
     Before you do that, you will need to pick a *Fully Qualified Domain Name* or *FQDN*. This is the DNS name you will submit to LBLnet (step 12). 
-    Once you know what you want your JAMO host (a.k.a. *FQDN*, *DNS name*, *URL*), you can request a certificate through the lab [here](https://certificates.lbl.gov/).
+    Once you know what you want your JAMO host (a.k.a. *FQDN*, *DNS name*, *URL*) to be, you can request a certificate through the lab [here](https://certificates.lbl.gov/).
     To request a certificate, you will need to generate a certificate signing request (CSR). You can ask your favorite AI chatbot on how to do this or see instructions [here](https://help.comodosslstore.com/support/solutions/articles/22000218709--apache-openssl). 
-    There are more details on requesting certificates available at the [Berkeley Lab Commons](https://commons.lbl.gov/display/itfaq/SSL+Certificates). After submitting your request,
-    you should recieve ane email from *Sectigo Certificate Manager* with links for downloading your certificate. You will need to download the *Certificate (w/ issuer after), PEM encoded* option.
+    There are more details on requesting certificates available at the [Berkeley Lab Commons](https://commons.lbl.gov/display/itfaq/SSL+Certificates). 
+
+    After submitting your request,you should recieve ane email from *Sectigo Certificate Manager* with links for downloading your certificate. You will need to download the *Certificate (w/ issuer after), PEM encoded* option.
     Create this secret through the Rancher UI by creating a *TLS Certificate* (i.e. *Storage->Secrets->Create->TLS Certificate*), and copying the PEM encoded certificate into the *Certificate* form.
 
 2. `secrets/google-oauth-secrets.yaml` - **Secret** containing Google OAuth secrets. You can set this up [here](https://console.cloud.google.com/apis/credentials/oauthclient/). JAMO needs this for setting up accounts with Google credentials. You will need to update the following in the YAML file:
-  - The OAuth Secrets. This is the base64 encoding of the JSON string of the OAuth secrets you downloaded from Google. You can also create a new secret through the Rancher UI with the name `google-oauth-secrets` and copy your JSON string in there.
+    - The OAuth Secrets. This is the base64 encoding of the JSON string of the OAuth secrets you downloaded from Google. You can also create a new secret through the Rancher UI with the name `google-oauth-secrets` and copy your JSON string in there.
 3. `secrets/sf-api-key.yaml` - **Secret** for connecting to the Superfacility API. You can create one of these [here](https://docs.nersc.gov/services/sfapi/authentication/#client). JAMO needs this for connecting Google credentials to NERSC accounts. You will need to update the following in the YAML file:
-  - The Superfacility API key. This is the base-64 encoding of the PEM string of the API key. You can also create a new secret through the Rancher UI with the name `sf-api-key` and copy your PEM string in there.
+    - The Superfacility API key. This is the base-64 encoding of the PEM string of the API key. You can also create a new secret through the Rancher UI with the name `sf-api-key` and copy your PEM string in there.
 
 4. `secrets/jamo-mongo-pass.yaml` - **Secret** containing a password for MongoDB. This can be anything--you will not need to remember it or write it down anywhere else. You will need to update the following in the YAML file:
-  - The MongoDB password (YAML path `data.password`). This is the base-64 encoding of the password. You can also create a new secret through the Rancher UI with the name `jamo-mongo-pass`.
+    - The MongoDB password (YAML path `data.password`). This is the base-64 encoding of the password. You can also create a new secret through the Rancher UI with the name `jamo-mongo-pass`.
 5. `secrets/jamo-mysql-pass.yaml` - **Secret** containing a password for MySQL. This can be anything--you will not need to remember it or write it down anywhere else. You will need to update the following in the YAML file:
-  - The MySQL password (YAML path `data.password`). This is the base-64 encoding of the password. You can also create a new secret through the Rancher UI with the name `jamo-mysql-pass`.
+    - The MySQL password (YAML path `data.password`). This is the base-64 encoding of the password. You can also create a new secret through the Rancher UI with the name `jamo-mysql-pass`.
 
 6. `cm/sql-config.yaml` - **ConfigMap** for storing MySQL configurations. This following components in this YAML file will need to be updated:
-  - The MySQL user and the LapinPy Core and Tape database names in the initialization SQL statements (YAML path `data.init.sql`).
+    - The MySQL user and the LapinPy Core and Tape database names in the initialization SQL statements (YAML path `data.init.sql`).
 
 7. `pvc/jamo-mongo.yaml` - **PersistentVolumeClaim** (i.e. storage) for MongoDB to write to. You can also create a new PVC through the Rancher UI with the name `jamo-mongo`.
 8. `pvc/jamo-mysql.yaml` - **PersistentVolumeClaim** (i.e. storage) for MySQL to write to. You can also create a new PVC through the Rancher UI with the name `jamo-mysql`.
 
 9. `deployments/jamo-mongo.yaml` - **Deployment** for MongoDB. This following components in this YAML file will need to be updated:
-  - The deployment namespace (YAML path `metadata.namespace` and `spec.template.metadata.namespace`)
-  - The MongoDB root username (YAML path `spec.template.metadata.spec.containers.env.value` where `spec.template.metadata.spec.containers.env.name == MONGO_INITDB_ROOT_USERNAME`)
+    - The deployment namespace (YAML path `metadata.namespace` and `spec.template.metadata.namespace`)
+    - The MongoDB root username (YAML path `spec.template.metadata.spec.containers.env.value` where `spec.template.metadata.spec.containers.env.name == MONGO_INITDB_ROOT_USERNAME`)
 
 10. `deployments/jamo-mysql.yaml` - **Deployment** for MySQL. This following components in this YAML file will need to be updated:
-  - The deployment namespace (YAML path `metadata.namespace` and `spec.template.metadata.namespace`)
-  - The MySQL username (YAML path `spec.template.metadata.spec.containers.env.value` where `spec.template.metadata.spec.containers.env.name == MYSQL_USER`)
-  - The MySQL database name (YAML path `spec.template.metadata.spec.containers.env.value` where `spec.template.metadata.spec.containers.env.name == MYSQL_DATABASE`)
+    - The deployment namespace (YAML path `metadata.namespace` and `spec.template.metadata.namespace`)
+    - The MySQL username (YAML path `spec.template.metadata.spec.containers.env.value` where `spec.template.metadata.spec.containers.env.name == MYSQL_USER`)
+    - The MySQL database name (YAML path `spec.template.metadata.spec.containers.env.value` where `spec.template.metadata.spec.containers.env.name == MYSQL_DATABASE`)
 
 11. `deployments/jamo-app.yaml` - **Deployment** for running the JAMO service. This following components in this YAML file will need to be updated:
-  - The deployment namespace (YAML path `metadata.namespace` and `spec.template.metadata.namespace`)
-  - The URL of the JAMO image to use (YAML path `spec.template.spec.containers.image`)
-  - The user to run the containers as (YAML path `spec.template.spec.containers.securityContext.runAsUser`). For Taskforce5's JAMO, We use the `t5user` collaboration account from the m4521 project.
-  - The pod storage (YAML path `spec.template.spec.volumes`). Update `vol-jamo-config` and `vol-jamo-wd` to use paths on the community file system that you have access to
+    - The deployment namespace (YAML path `metadata.namespace` and `spec.template.metadata.namespace`)
+    - The URL of the JAMO image to use (YAML path `spec.template.spec.containers.image`)
+    - The user to run the containers as (YAML path `spec.template.spec.containers.securityContext.runAsUser`). For Taskforce5's JAMO, We use the `t5user` collaboration account from the m4521 project.
+    - The pod storage (YAML path `spec.template.spec.volumes`). Update `vol-jamo-config` and `vol-jamo-wd` to use paths on the community file system that you have access to
 12. `ingresses/jamo-ingress.yaml` - **Ingress** for JAMO service to access connnections. You can create this through the Rancher UI. You will need to create the standard ingress host first. Once you have your ingress, you can request
     a DNS name from [LBLnet](https://iprequest.lbl.gov/), at which point you can update your ingress. 
-  - The ingress name (YAML path `metadata.name` and the Spin URL (YAML path `spec.rules.host` where `spec.rules.host == .*svc.spin.nersc.org`). The host URL needs to conform to the following pattern:
-    `<NAME>.<NAMESPACE>.<INSTANCE>.svc.spin.nersc.org`, where `NAME` is the service name, `NAMESPACE` is your namespace, and `INSTANCE` is the Rancher instance (i.e. `development` or `production`)
-  - The DNS name for your JAMO service (YAML path `spec.rules.host`). You will need to update this after you get a DNS name from [LBLnet](https://iprequest.lbl.gov/). LBLnet will not add a DNS record
-    for a CNAME that does not exist, so you must create the ingress first to get a CNAME (i.e. `<NAME>.<NAMESPACE>.<INSTANCE>.svc.spin.nersc.org`) for them to point your DNS name at.
-  - The TLS certificate (YAML path `spec.tls`). This must be the TLS Certificate Secret you created in step 1. 
+    - The ingress name (YAML path `metadata.name` and the Spin URL (YAML path `spec.rules.host` where `spec.rules.host == .*svc.spin.nersc.org`). The host URL needs to conform to the following pattern:
+      `<NAME>.<NAMESPACE>.<INSTANCE>.svc.spin.nersc.org`, where `NAME` is the service name, `NAMESPACE` is your namespace, and `INSTANCE` is the Rancher instance (i.e. `development` or `production`)
+    - The DNS name for your JAMO service (YAML path `spec.rules.host`). You will need to update this after you get a DNS name from [LBLnet](https://iprequest.lbl.gov/). LBLnet will not add a DNS record
+      for a CNAME that does not exist, so you must create the ingress first to get a CNAME (i.e. `<NAME>.<NAMESPACE>.<INSTANCE>.svc.spin.nersc.org`) for them to point your DNS name at.
+    - The TLS certificate (YAML path `spec.tls`). This must be the TLS Certificate Secret you created in step 1. 
 
 ## `dt_service`
 Shell scripts for running data transfer service
