@@ -25,7 +25,6 @@ JGI Gitlab username and PAT, respectively, and run `get_code.sh` to retrieve the
 
 ```bash
 USER=<JGI Gitlab Username> PAT=<Gitlab personal access token> bash get_code.sh
-docker build ...
 ```
 
 ### Building the Docker image
@@ -57,7 +56,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -t registry.nersc.gov/<PI
 
 ## Running JAMO on Spin
 NERSC's Spin infrastructure uses Rancher, a management and orchestration framework for Kubernetes clusters. The `jamo/k8s` directory contains 
-the Kubernetes configuration files for setting up all the components necessary for running JAMO. The *Rancher Objects* list below indicates the
+the Kubernetes configuration files for setting up all the components necessary for running JAMO. The **Rancher Objects** list below indicates the
 YAML file, which type of Kubernetes object to create in Rancher, and a brief description of what the object's purpose and/or how to augment the 
 config file for your instance. 
 
@@ -118,5 +117,18 @@ to reflect the name of your namespace.
       for a CNAME that does not exist, so you must create the ingress first to get a CNAME (i.e. `<NAME>.<NAMESPACE>.<INSTANCE>.svc.spin.nersc.org`) for them to point your DNS name at.
     - The TLS certificate (YAML path `spec.tls`). This must be the TLS Certificate Secret you created in step 1. 
 
-## `dt_service`
-Shell scripts for running data transfer service
+## Running the Data Transfer Service
+Once you have the JAMO service up and running, you need to start the *data transfer service* or the *DTS*. The DTS does the work of ingesting, backing up, and restoring files.  
+
+Scripts for running DTS are located in `jamo/dt_service`. Since the majority of the work being done by the DTS is transfering data, it is best practice to run this on the [data transfer nodes (DTNs)](https://docs.nersc.gov/systems/dtn/). 
+The DTNs do not mount Perlmutter Scratch, so we also need to run a service on Perlmutter to ingest data submitted to JAMO from there. 
+
+To keep these services alive, we run cron jobs. Perlmutter does not allow direct running of cron jobs. Instead, you need to use [`scrontab`](https://docs.nersc.gov/jobs/workflow/scrontab/). 
+
+- `dt_service/run_dt_service_nersc_prod.sh` - script for running on DTNs `dtn03` and `dtn04`. This script will check for a running DTS process and start one if no such process exists. 
+- `dt_service/crontab.dtn.sh` - crontab script for running `run_dt_service_nersc_prod.sh` every 2 minutes. This file will need to be modified to point to `run_dt_service_nersc_prod.sh` and the directory you want save logs to.
+- `dt_service/run_dt_service_perlmutter_prod.sh` - script for running on Perlmutter. This script will run a DTS process; *it does not check for an existing process*. 
+- `dt_service/scrontab.perlmutter.sh` - scrontab script for running `run_dt_service_perlmutter_prod.sh`. Submit this to SLURM using `scrontab`. This file will need to be modified to point to `scrontab.perlmutter.sh` 
+  and the directory you want to save logs to. You will need access to the [workflow queue](https://docs.nersc.gov/jobs/workflow/workflow-queue/) to submit this script as is. If you do not have access to the workflow queue, 
+  you can submit to the cron queue, but you will have to alter the time request.
+
